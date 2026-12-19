@@ -397,7 +397,7 @@ async function runAccountCrudTests() {
         '#setPwModal', '#setPwCancel', '#setPwSubmit', '#themeBtn',
         '#lockScreen', '#addRow', '#pwError', '#pwTitle',
         '#setPwInput', '#setPwConfirm', '#setPwError', '#setPwTitle', '#setPwHint',
-        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl',
+        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl', '#keyUrlTarget',
         '#keyAlgorithm', '#keyPeriod', '#keyDigits', '#modalTitle'
     ];
     selectors.forEach(sel => { elements[sel] = stubEl(); });
@@ -423,7 +423,7 @@ async function runAccountCrudTests() {
         const ctrl = new totpAuth.KeysController();
         await ctrl.init();
 
-        const ok = await ctrl.addAccount('new@example.com', 'GEZDGNBVGY3TQOJQ', 'SHA-1', 30, 6, '', 'Test');
+        const ok = await ctrl.addAccount('new@example.com', 'GEZDGNBVGY3TQOJQ', 'SHA-1', 30, 6, 'https://same.example', 'Test');
         assert(ok === true, 'addAccount returns true');
 
         const store = new totpAuth.StorageService();
@@ -432,6 +432,15 @@ async function runAccountCrudTests() {
         assert(accounts[1].name === 'new@example.com', 'new account name correct');
         assert(accounts[1].secret === 'GEZDGNBVGY3TQOJQ', 'new account secret correct');
         assert(accounts[1].issuer === 'Test', 'new account issuer correct');
+
+        assert(accounts[1].openInNewTab === false, 'new account opens URL in same tab by default');
+
+        const linkOk = await ctrl.addAccount('link@example.com', 'GEZDGNBVGY3TQOJQ', 'SHA-1', 30, 6, 'https://example.com', 'Link', '', true);
+        assert(linkOk === true, 'addAccount with URL target returns true');
+        const linkAccounts = await store.getAccounts();
+        const linkAcc = linkAccounts.find(a => a.name === 'link@example.com');
+        assert(linkAcc && linkAcc.openInNewTab === true, 'addAccount stores open-in-new-tab option');
+        await ctrl.deleteAccount(2);
 
         const failOk = await ctrl.addAccount('no-secret', '', 'SHA-1', 30, 6, '', 'Test');
         assert(failOk === false, 'addAccount returns false for empty secret');
@@ -471,6 +480,7 @@ async function runAccountEditTests() {
     const keyAccount = { value: '', textContent: '' };
     const keySecret = { value: '', textContent: '' };
     const keyUrl = { value: '', textContent: '' };
+    const keyUrlTarget = { value: 'same' };
     const keyAlgorithm = { value: 'SHA-1' };
     const keyPeriod = { value: '30' };
     const keyDigits = { value: '6' };
@@ -484,7 +494,7 @@ async function runAccountEditTests() {
         '#setPwModal', '#setPwCancel', '#setPwSubmit', '#themeBtn',
         '#lockScreen', '#addRow', '#pwError', '#pwTitle',
         '#setPwInput', '#setPwConfirm', '#setPwError', '#setPwTitle', '#setPwHint',
-        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl',
+        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl', '#keyUrlTarget',
         '#keyAlgorithm', '#keyPeriod', '#keyDigits', '#modalTitle'
     ];
     selectors.forEach(sel => { elements[sel] = stubEl(); });
@@ -496,6 +506,7 @@ async function runAccountEditTests() {
     elements['#keyAccount'] = keyAccount;
     elements['#keySecret'] = keySecret;
     elements['#keyUrl'] = keyUrl;
+    elements['#keyUrlTarget'] = keyUrlTarget;
     elements['#keyAlgorithm'] = keyAlgorithm;
     elements['#keyPeriod'] = keyPeriod;
     elements['#keyDigits'] = keyDigits;
@@ -521,6 +532,7 @@ async function runAccountEditTests() {
         keyAccount.value = 'updated@example.com';
         keySecret.value = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
         keyUrl.value = 'https://example.com';
+        keyUrlTarget.value = 'new';
         keyAlgorithm.value = 'SHA-256';
         keyPeriod.value = '60';
         keyDigits.value = '8';
@@ -534,7 +546,8 @@ async function runAccountEditTests() {
             algorithm: keyAlgorithm.value,
             period: parseInt(keyPeriod.value, 10),
             digits: parseInt(keyDigits.value, 10),
-            url: keyUrl.value
+            url: keyUrl.value,
+            openInNewTab: keyUrlTarget.value === 'new'
         };
         await store.saveAccounts(accountsBefore);
 
@@ -546,6 +559,7 @@ async function runAccountEditTests() {
         assert(accountsAfter[0].period === 60, 'edit updates period');
         assert(accountsAfter[0].digits === 8, 'edit updates digits');
         assert(accountsAfter[0].url === 'https://example.com', 'edit updates url');
+        assert(accountsAfter[0].openInNewTab === true, 'edit updates URL open target');
 
 
         // ---- Password field tests ----
@@ -600,7 +614,7 @@ async function runPasswordFieldTests() {
         '#setPwModal', '#setPwCancel', '#setPwSubmit', '#themeBtn',
         '#lockScreen', '#addRow', '#pwError', '#pwTitle',
         '#setPwInput', '#setPwConfirm', '#setPwError', '#setPwTitle', '#setPwHint',
-        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl', '#keyPassword',
+        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl', '#keyUrlTarget', '#keyPassword',
         '#keyAlgorithm', '#keyPeriod', '#keyDigits', '#modalTitle', '#toggleFormPw'
     ];
     selectors.forEach(sel => { elements[sel] = stubEl(); });
@@ -694,7 +708,7 @@ async function runImportExportTests() {
         '#setPwModal', '#setPwCancel', '#setPwSubmit', '#themeBtn',
         '#lockScreen', '#addRow', '#pwError', '#pwTitle',
         '#setPwInput', '#setPwConfirm', '#setPwError', '#setPwTitle', '#setPwHint',
-        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl',
+        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl', '#keyUrlTarget',
         '#keyAlgorithm', '#keyPeriod', '#keyDigits', '#modalTitle'
     ];
     selectors.forEach(sel => { elements[sel] = stubEl(); });
@@ -839,7 +853,7 @@ async function runDarkModeTests() {
         '#setPwModal', '#setPwCancel', '#setPwSubmit', '#themeBtn',
         '#lockScreen', '#addRow', '#pwError', '#pwTitle',
         '#setPwInput', '#setPwConfirm', '#setPwError', '#setPwTitle', '#setPwHint',
-        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl',
+        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl', '#keyUrlTarget',
         '#keyAlgorithm', '#keyPeriod', '#keyDigits', '#modalTitle'
     ];
     selectors.forEach(sel => { elements[sel] = stubEl(); });
@@ -922,7 +936,7 @@ async function runRenderingRaceRegressionTest() {
         '#setPwModal', '#setPwCancel', '#setPwSubmit', '#themeBtn',
         '#lockScreen', '#addRow', '#pwError', '#pwTitle',
         '#setPwInput', '#setPwConfirm', '#setPwError', '#setPwTitle', '#setPwHint',
-        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl',
+        '#keyIssuer', '#keyAccount', '#keySecret', '#keyUrl', '#keyUrlTarget',
         '#keyAlgorithm', '#keyPeriod', '#keyDigits', '#modalTitle'
     ];
     selectors.forEach(sel => { elements[sel] = sel === '#accounts' ? accountsListEl : stubEl(); });
@@ -1073,6 +1087,7 @@ async function runTickDedupRegressionTest() {
         '#keyAccount': makeNode(),
         '#keySecret': makeNode(),
         '#keyUrl': makeNode(),
+        '#keyUrlTarget': makeNode(),
         '#keyAlgorithm': makeNode(),
         '#keyPeriod': makeNode(),
         '#keyDigits': makeNode(),
@@ -1317,6 +1332,7 @@ async function runUpdatePasswordButtonTests() {
         '#keyAccount': makeNode(),
         '#keySecret': makeNode(),
         '#keyUrl': makeNode(),
+        '#keyUrlTarget': makeNode(),
         '#keyAlgorithm': makeNode(),
         '#keyPeriod': makeNode(),
         '#keyDigits': makeNode(),

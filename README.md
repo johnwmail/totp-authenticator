@@ -117,6 +117,7 @@ The file supports `//` and `#` line comments.
     "period": 30,                    // Seconds: 30, 60, 300, 3600, 86400 (default: 30)
     "digits": 6,                     // 6 or 8 (default: 6)
     "url": "https://github.com",     // Optional link on the account name
+    "openInNewTab": false,           // Open the URL in a new tab (default: false = same tab)
     "password": "s3cret"             // Optional associated password (hidden by default)
   }
 ]

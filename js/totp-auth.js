@@ -509,6 +509,7 @@
                     period: DEFAULTS.period,
                     digits: DEFAULTS.digits,
                     url: 'https://github.com',
+                    openInNewTab: false,
                     issuer: 'Github',
                     password: 'demo123'
                 }
@@ -557,6 +558,7 @@
                             period: item.period || DEFAULTS.period,
                             digits: item.digits || DEFAULTS.digits,
                             url: item.url || '',
+                            openInNewTab: !!item.openInNewTab,
                             issuer: item.issuer || '',
                             password: item.password || ''
                         });
@@ -1423,7 +1425,7 @@
                     ? `${escapeHtml(acc.issuer)}${acc.name ? ` (${escapeHtml(acc.name)})` : ''}`
                     : escapeHtml(acc.name);
                 const nameHtml = acc.url
-                    ? `<a href="${escapeHtml(acc.url)}" target="_blank" rel="noopener noreferrer">${displayName}</a>`
+                    ? `<a href="${escapeHtml(acc.url)}"${acc.openInNewTab ? ' target="_blank" rel="noopener noreferrer"' : ''}>${displayName}</a>`
                     : displayName;
 
                 let actionsHtml = '<div class="card-actions">';
@@ -1594,6 +1596,7 @@
                     period: acc.period || DEFAULTS.period,
                     digits: acc.digits || DEFAULTS.digits,
                     url: acc.url || '',
+                    openInNewTab: !!acc.openInNewTab,
                     otpauth: buildOtpauth(acc),
                     password: acc.password || ''
                 };
@@ -1631,7 +1634,8 @@
                                 item.digits || DEFAULTS.digits,
                                 item.url || '',
                                 item.issuer || '',
-                                item.password || ''
+                                item.password || '',
+                                !!item.openInNewTab
                             );
                             imported++;
                         } else if (item.otpauth) {
@@ -1703,7 +1707,7 @@
             render();
         };
 
-        const addAccount = async function (name, secret, algorithm, period, digits, url, issuer, password) {
+        const addAccount = async function (name, secret, algorithm, period, digits, url, issuer, password, openInNewTab) {
             if (!secret) {
                 return false;
             }
@@ -1714,6 +1718,7 @@
                 period: period || DEFAULTS.period,
                 digits: digits || DEFAULTS.digits,
                 url: url || '',
+                openInNewTab: !!openInNewTab,
                 issuer: issuer || '',
                 password: password || ''
             };
@@ -1779,6 +1784,7 @@
             $('#keyAccount').value = acc.name || '';
             $('#keySecret').value = acc.secret || '';
             $('#keyUrl').value = acc.url || '';
+            $('#keyUrlTarget').value = acc.openInNewTab ? 'new' : 'same';
             $('#keyAlgorithm').value = acc.algorithm || DEFAULTS.algorithm;
             $('#keyPeriod').value = acc.period || DEFAULTS.period;
             $('#keyDigits').value = acc.digits || DEFAULTS.digits;
@@ -1801,6 +1807,7 @@
             const name = $('#keyAccount').value.trim();
             const secret = $('#keySecret').value.replace(/\s/g, '');
             const url = $('#keyUrl').value.trim();
+            const openInNewTab = $('#keyUrlTarget').value === 'new';
             const password = $('#keyPassword').value;
             const algo = $('#keyAlgorithm').value;
             const period = parseInt($('#keyPeriod').value, 10);
@@ -1823,13 +1830,14 @@
                     period: period || DEFAULTS.period,
                     digits: digits || DEFAULTS.digits,
                     url: url || '',
+                    openInNewTab: openInNewTab,
                     issuer: issuer || '',
                     password: password || ''
                 };
                 await store.saveAccounts(accounts);
                 render();
             } else {
-                await addAccount(name, secret, algo, period, digits, url, issuer, password);
+                await addAccount(name, secret, algo, period, digits, url, issuer, password, openInNewTab);
             }
             closeModal();
         };
@@ -1843,6 +1851,7 @@
             $('#keyAccount').value = '';
             $('#keySecret').value = '';
             $('#keyUrl').value = '';
+            $('#keyUrlTarget').value = 'same';
             $('#keyAlgorithm').value = DEFAULTS.algorithm;
             $('#keyPeriod').value = DEFAULTS.period;
             $('#keyDigits').value = DEFAULTS.digits;
