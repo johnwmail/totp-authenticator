@@ -21,10 +21,10 @@
   "author": "",
   "license": "GPL-3.0",
   "devDependencies": {
-    "@playwright/test": "^1.59.1",
-    "eslint": "^8.57.0",
+    "@playwright/test": "^1.66.1",
+    "eslint": "^10.17.0",
     "http-server": "^14.1.1",
     "lz-string": "^1.5.0",
-    "prettier": "^3.2.5"
+    "prettier": "^3.10.3"
   }
 }
